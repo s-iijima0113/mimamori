@@ -35,8 +35,8 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /activity", activityHandler.Handle)
+	mux.HandleFunc("GET /health", handler.HandleHealth)
 	// TODO: mux.HandleFunc("POST /webhook", webhookHandler.Handle)
-	// TODO: mux.HandleFunc("GET /health", healthHandler.Handle)
 
 	log.Printf("server starting on :%s", port)
 	if err := http.ListenAndServe(":"+port, mux); err != nil {
