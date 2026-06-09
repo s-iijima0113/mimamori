@@ -39,6 +39,33 @@ func (r *MemberRepository) FindByTaskerToken(ctx context.Context, token string) 
 	return m, nil
 }
 
+func (r *MemberRepository) FindAlertActiveByFamilyID(ctx context.Context, familyID string) ([]*model.Member, error) {
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT id, family_id, name, last_active_at, last_trigger,
+		       alert1_sent_at, alert2_sent_at, alert_hours, tasker_token, created_at
+		FROM members
+		WHERE family_id = $1
+		AND (alert1_sent_at IS NOT NULL OR alert2_sent_at IS NOT NULL)
+	`, familyID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var members []*model.Member
+	for rows.Next() {
+		m := &model.Member{}
+		if err := rows.Scan(
+			&m.ID, &m.FamilyID, &m.Name, &m.LastActiveAt, &m.LastTrigger,
+			&m.Alert1SentAt, &m.Alert2SentAt, &m.AlertHours, &m.TaskerToken, &m.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		members = append(members, m)
+	}
+	return members, rows.Err()
+}
+
 func (r *MemberRepository) UpdateActivity(ctx context.Context, id string, lastActiveAt time.Time, trigger string) error {
 	_, err := r.db.ExecContext(ctx, `
 		UPDATE members
