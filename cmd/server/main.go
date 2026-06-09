@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"log"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"github.com/s-iijima0113/mimamori/internal/handler"
 	lineClient "github.com/s-iijima0113/mimamori/internal/line"
 	"github.com/s-iijima0113/mimamori/internal/repository"
+	"github.com/s-iijima0113/mimamori/internal/scheduler"
 	"github.com/s-iijima0113/mimamori/internal/service"
 )
 
@@ -40,6 +42,10 @@ func main() {
 
 	activitySvc := service.NewActivityService(memberRepo, logRepo)
 	resolveSvc := service.NewResolveService(familyRepo, memberRepo, line)
+	alertSvc := service.NewAlertService(memberRepo, line)
+
+	watcher := scheduler.NewWatcher(alertSvc)
+	go watcher.Start(context.Background())
 
 	activityHandler := handler.NewActivityHandler(activitySvc)
 	webhookHandler := handler.NewWebhookHandler(line, resolveSvc)

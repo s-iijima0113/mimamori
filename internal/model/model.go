@@ -30,6 +30,11 @@ type Log struct {
 	CreatedAt time.Time
 }
 
+type AlertCandidate struct {
+	Member
+	LineGroupID string
+}
+
 const (
 	EventScreenOn  = "screen_on"
 	EventScreenOff = "screen_off"
