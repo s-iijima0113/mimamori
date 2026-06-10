@@ -263,6 +263,8 @@ Webhookの `source.groupId` で紐付け。
 
 ## 開発上の注意
 
+
+- コードには何をしているのかわかるよう、コメントを記載する。
 - **`.env` はgit管理外**。`railway.toml` に環境変数を直接書かない。
 - **LINEのWebhook署名検証は必須**。`LINE_CHANNEL_SECRET` でHMAC-SHA256検証。
 - **Taskerトークンは各Memberごとに発行**。UUIDv4推奨。セットアップ時にSatomiさんが手動でDBに登録。
