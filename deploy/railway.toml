@@ -1,8 +1,9 @@
 [build]
 builder = "NIXPACKS"
+buildCommand = "go build -o /app/migrate ./cmd/migrate && go build -o /app/server ./cmd/server"
 
 [deploy]
-startCommand = "server"
+startCommand = "/app/migrate && /app/server"
 healthcheckPath = "/health"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"

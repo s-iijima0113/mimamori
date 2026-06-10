@@ -1,11 +1,11 @@
-CREATE TABLE families (
+CREATE TABLE IF NOT EXISTS families (
   id                      UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   line_group_id           TEXT        NOT NULL UNIQUE,
   monthly_summary_sent_at TIMESTAMPTZ,
   created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE members (
+CREATE TABLE IF NOT EXISTS members (
   id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id      UUID        NOT NULL REFERENCES families(id),
   name           TEXT        NOT NULL,
@@ -18,9 +18,9 @@ CREATE TABLE members (
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_members_family_id ON members(family_id);
+CREATE INDEX IF NOT EXISTS idx_members_family_id ON members(family_id);
 
-CREATE TABLE logs (
+CREATE TABLE IF NOT EXISTS logs (
   id         BIGSERIAL   PRIMARY KEY,
   member_id  UUID        NOT NULL REFERENCES members(id),
   event      TEXT        NOT NULL CHECK (event IN ('screen_on', 'screen_off')),
@@ -28,4 +28,4 @@ CREATE TABLE logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_logs_member_id_timestamp ON logs(member_id, timestamp);
+CREATE INDEX IF NOT EXISTS idx_logs_member_id_timestamp ON logs(member_id, timestamp);
